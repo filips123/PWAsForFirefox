@@ -2,7 +2,8 @@ import { importModule } from 'resource://pwa/utils/common.sys.mjs';
 
 import { OnboardingMessageProvider } from 'resource:///modules/asrouter/OnboardingMessageProvider.sys.mjs';
 const { BrowserGlue } = importModule('moz-src:///browser/components/BrowserGlue.sys.mjs');
-import { WebNavigationManager } from 'resource://gre/modules/WebNavigation.sys.mjs';
+// Use the shared instance: Gecko notifies only that one, not a copy loaded into this window's global
+const { WebNavigationManager } = ChromeUtils.importESModule('resource://gre/modules/WebNavigation.sys.mjs', { global: 'shared' });
 import { XPCOMUtils } from 'resource://gre/modules/XPCOMUtils.sys.mjs';
 
 import { sanitizeString } from 'resource://pwa/utils/common.sys.mjs';
@@ -426,6 +427,21 @@ class PwaBrowser {
 
     if (ChromeLoader.INITIALIZED_BROWSER) return;
 
+    // Browsers whose out-of-scope URL was already opened in the default browser by the navigation target listener
+    const launchedBrowserIds = new Set();
+
+    // Browsers of newly-opened tabs and windows, which are closed when their first page is out-of-scope
+    // This handles in-scope pages that redirect out of scope, like an allowed domain's redirect service
+    const newTargetBrowserIds = new Set();
+    const closeNewTarget = browserId => {
+      newTargetBrowserIds.delete(browserId);
+      const browser = BrowsingContext.getCurrentTopByBrowserId(browserId)?.embedderElement;
+      if (!browser || browser.canGoBack) return;
+      const gBrowser = (browser.documentGlobal ?? browser.ownerGlobal)?.gBrowser;
+      const tab = gBrowser?.getTabForBrowser(browser);
+      if (tab) gBrowser.removeTab(tab);
+    };
+
     // Handle blocking out-of-scope URLs and redirecting them to the main browser
     Services.obs.addObserver(subject => {
       const httpChannel = subject.QueryInterface(Ci.nsIHttpChannel);
@@ -447,8 +463,11 @@ class PwaBrowser {
 
       // Open the default browser and cancel the request for out-of-scope URLs
       if (checkOutOfScope(httpChannel.URI, chromeWindow)) {
-        MailIntegration._launchExternalUrl(httpChannel.URI);
+        if (!launchedBrowserIds.delete(httpChannel.browserId)) MailIntegration._launchExternalUrl(httpChannel.URI);
         httpChannel.cancel(Cr.NS_BINDING_ABORTED);
+
+        const browserId = httpChannel.browserId;
+        if (newTargetBrowserIds.has(browserId)) Services.tm.dispatchToMainThread(() => closeNewTarget(browserId));
       }
     }, 'http-on-modify-request', false);
 
@@ -464,9 +483,12 @@ class PwaBrowser {
         lazy.applySystemIntegration(newWindow, newWindow.gFFPWASiteConfig);
       }
 
+      newTargetBrowserIds.add(details.browser.browserId);
+
       // Open out-of-scope links in default browser and close the newly-opened tab
       if (checkOutOfScope(makeURI(details.url))) {
         MailIntegration._launchExternalUrl(makeURI(details.url));
+        launchedBrowserIds.add(details.browser.browserId);
         newWindow.gBrowser.removeTab(newWindow.gBrowser.tabs.find(tab => tab.linkedBrowser.currentURI.spec === 'about:blank'));
       }
     });
