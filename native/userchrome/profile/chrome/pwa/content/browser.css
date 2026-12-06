@@ -1,29 +1,113 @@
 @-moz-document url('chrome://browser/content/browser.xhtml') {
-  /* Make buttons and widgets sync colors with the titlebar */
 
-  html {
-    --toolbarbutton-icon-fill: color-mix(in srgb, currentColor 95%, transparent) !important;
-    --button-color: currentColor !important;
-    --button-bgcolor: color-mix(in srgb, currentColor 13%, transparent) !important;
-    --button-hover-bgcolor: color-mix(in srgb, currentColor 17%, transparent) !important;
-    --button-active-bgcolor: color-mix(in srgb, currentColor 30%, transparent) !important;
-    --toolbarseparator-color: color-mix(in srgb, currentColor 20%, transparent) !important;
-  }
-
-  /* Fix tab colors */
+  /* Properly color interface when theme color is enabled */
 
   @media -moz-pref("firefoxpwa.sitesSetThemeColor") {
-    #firefox-view-button[open] > .toolbarbutton-icon,
-    .tab-background:is([selected], [multiselected]) {
-      background-color: color-mix(in srgb, currentColor 18%, transparent) !important;
-      background-image: none !important;
+    :root {
+      /* Set base mixed colors */
+      --firefoxpwa-theme-accent-color: color-mix(in oklch, currentColor 20%, transparent);
+      --firefoxpwa-theme-hover-color: color-mix(in oklch, currentColor 15%, transparent);
+
+      /* Hide theme image from the tabs bar */
+      --toolbox-background-image: none !important;
+      --toolbox-background-gradient: none !important;
+
+      /* Hide text shadow from themes with images */
+      text-shadow: none !important;
+
+      /* Set colors of the tabs */
+      --tab-background-color: var(--firefoxpwa-theme-background-color) !important;
+      --tab-background-color-hover: var(--firefoxpwa-theme-hover-color) !important;
+      --tab-background-color-selected: var(--firefoxpwa-theme-accent-color) !important;
+      --tab-text-color: var(--firefoxpwa-theme-text-color) !important;
+      --tab-text-color-hover: var(--firefoxpwa-theme-text-color) !important;
+      --tab-text-color-selected: var(--firefoxpwa-theme-text-color) !important;
+
+      /* Hide borders from selected tabs */
+      --tab-border-color-accent: none !important;
+      --tab-border-color-selected: transparent !important;
+      --tab-border-color-selected-leading: transparent !important;
+      --tab-border-color-selected-trailing: transparent !important;
+      --tab-box-shadow-selected: none !important;
+
+      /* Set colors of the address bar input */
+      --toolbar-field-background-color: var(--firefoxpwa-theme-accent-color) !important;
+      --toolbar-field-text-color: var(--firefoxpwa-theme-text-color) !important;
+      --toolbar-field-border-color: transparent !important;
+    }
+
+    #navigator-toolbox, #browser {
+      /* Set colors of the menu bar and the tabs bar */
+      --toolbox-background-color: var(--firefoxpwa-theme-background-color) !important;
+      --toolbox-background-color-inactive: var(--firefoxpwa-theme-background-color) !important;
+      --toolbox-text-color: var(--firefoxpwa-theme-text-color) !important;
+      --toolbox-text-color-inactive: var(--firefoxpwa-theme-text-color) !important;
+
+      /* Set colors of the address bar and the browser frame */
+      --toolbar-background-color: var(--firefoxpwa-theme-background-color) !important;
+      --toolbar-text-color: var(--firefoxpwa-theme-text-color) !important;
+
+      /* Apply colors to the toolbox */
+      background-color: var(--firefoxpwa-theme-background-color) !important;
+      color: var(--firefoxpwa-theme-text-color) !important;
+
+      /* Set the color scheme of the toolbox */
+      color-scheme: var(--firefoxpwa-theme-color-scheme) !important;
+    }
+
+    #navigator-toolbox, #sidebar-container {
+      /* Set colors of the toolbar buttons */
+      --toolbarbutton-icon-fill: var(--firefoxpwa-theme-text-color) !important;
+      --toolbarbutton-background-color-hover: var(--firefoxpwa-theme-hover-color) !important;
+      --toolbarbutton-background-color-active: var(--firefoxpwa-theme-accent-color) !important;
+
+      /* Set colors of the sidebar buttons */
+      --button-background-color-toolbar-hover: var(--firefoxpwa-theme-hover-color) !important;
+      --button-background-color-toolbar-active: var(--firefoxpwa-theme-accent-color) !important;
+      --button-background-color-toolbar-selected: var(--firefoxpwa-theme-accent-color) !important;
+
+      /* Set colors of the ghost buttons */
+      --button-background-color-ghost-hover: color-mix(in oklch, currentColor 15%, transparent) !important;
+      --button-background-color-ghost-active: color-mix(in oklch, currentColor 30%, transparent) !important;
+    }
+
+    .tab-background {
+      /* Remove borders from selected tabs */
+      border: none !important;
+      outline: none !important;
+    }
+
+    #urlbar-container {
+      /* Remove unnecessary padding from the address bar */
+      padding-top: 0 !important;
     }
   }
 
-  /* Fix widget colors */
+  /* Properly color interface when background color is enabled */
 
-  #firefox-view-button[open] > .toolbarbutton-icon {
-    color: revert !important;
+  @media -moz-pref("firefoxpwa.sitesSetBackgroundColor") {
+    :root {
+      /* Set background color of the browser */
+      --tabpanel-background-color: var(--firefoxpwa-browser-background-color) !important;
+    }
+  }
+
+  /* Remove unnecessary borders between toolbars */
+
+  :root {
+    /* Remove border between tabs and address bar */
+    --tabs-navbar-separator-style: none !important;
+  }
+
+  #sidebar-box, .browserContainer {
+    /* Remove border from the sidebar and browser frame */
+    border: none !important;
+  }
+
+  /* Remove unnecessary color transitions */
+
+  :root {
+    --ext-theme-background-transition: none !important;
   }
 
   /* Fix window corners with CSD */
@@ -456,4 +540,5 @@
   #notification-popup-box[customizing] > #notification-popup-box > *:not(#default-notification-icon) {
     display: none !important;
   }
+
 }

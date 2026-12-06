@@ -700,11 +700,9 @@ class PwaBrowser {
   }
 
   handleDynamicThemeColor () {
-    // Both normal theme color support and dynamic theme color need to be enabled
-    if (!xPref.get(ChromeLoader.PREF_SITES_SET_THEME_COLOR) || !xPref.get(ChromeLoader.PREF_DYNAMIC_THEME_COLOR)) return;
-
     // Handle switching browser tabs in tabs mode
     window.gBrowser.tabbox.addEventListener('select', () => {
+      if (!xPref.get(ChromeLoader.PREF_SITES_SET_THEME_COLOR) || !xPref.get(ChromeLoader.PREF_DYNAMIC_THEME_COLOR)) return;
       if (!window.gBrowser.selectedBrowser.gFFPWACurrentColor || !this.canLoad(window.gBrowser.currentURI)) return;
       lazy.applyDynamicThemeColor(window, window.gBrowser.selectedBrowser.gFFPWACurrentColor);
     })
@@ -712,6 +710,7 @@ class PwaBrowser {
     // Handle theme color messages from the frame script
     // We also need to store color for each tab in case user switches it
     Services.mm.addMessageListener('firefoxpwa:theme-color', (message) => {
+      if (!xPref.get(ChromeLoader.PREF_SITES_SET_THEME_COLOR) || !xPref.get(ChromeLoader.PREF_DYNAMIC_THEME_COLOR)) return;
       if (window.gBrowser.selectedBrowser !== message.target || !this.canLoad(window.gBrowser.currentURI)) return;
       window.gBrowser.selectedBrowser.gFFPWACurrentColor = message.data.color;
       lazy.applyDynamicThemeColor(window, message.data.color);
@@ -742,7 +741,7 @@ class PwaBrowser {
           if (colorSourceLower === 'transparent' || colorSourceLower === 'currentcolor') return false;
 
           // We use `InspectorUtils.colorToRGBA` to parse the color to RGBA, as it's also used by normal lwthemes
-          // https://searchfox.org/mozilla-central/source/toolkit/modules/LightweightThemeConsumer.jsm#451-544
+          // https://searchfox.org/firefox-main/source/toolkit/modules/LightweightThemeConsumer.sys.mjs#870
           const colorParsed = content.document.defaultView.InspectorUtils.colorToRGBA(colorSource);
           if (!colorParsed) return false;
 

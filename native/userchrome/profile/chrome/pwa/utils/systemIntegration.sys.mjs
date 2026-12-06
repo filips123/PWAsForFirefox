@@ -13,47 +13,37 @@ XPCOMUtils.defineLazyServiceGetter(lazy, 'ImgTools', '@mozilla.org/image/tools;1
 XPCOMUtils.defineLazyServiceGetter(lazy, 'WinTaskbar', '@mozilla.org/windows-taskbar;1', Ci.nsIWinTaskbar);
 XPCOMUtils.defineLazyServiceGetter(lazy, 'WinUIUtils', '@mozilla.org/windows-ui-utils;1', Ci.nsIWindowsUIUtils);
 
-const INTEGRATION_STATIC_STYLES = 'firefoxpwa-system-integration-styles'
-const INTEGRATION_DYNAMIC_STYLES = 'firefoxpwa-system-integration-styles-dynamic'
-
-/**
- * @param {Window} window
- * @param {String} elementId
- * @returns {HTMLElement}
- */
-function createOrGetStyles(window, elementId) {
-  let styles = window.document.getElementById(elementId);
-
-  if (styles) {
-    styles.innerHTML = '';
-  } else {
-    styles = window.document.head.appendChild(window.document.createElement('style'));
-    styles.setAttribute('id', elementId);
-  }
-
-  return styles;
+function hexToRgb (hex) {
+  // We need to remove alpha/transparency channel because windows cannot be transparent
+  // Colors will always be in #rrggbb or #rrggbbaa because they are processed by a Rust library
+  return hex.substring(0, 7).match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i).slice(1).map(c => parseInt(c, 16));
 }
 
-function configureThemeColor (window, styles, colorR, colorG, colorB) {
-  const backgroundColor = `rgb(${colorR}, ${colorG}, ${colorB})`
+function configureThemeColor (window, colorR, colorG, colorB) {
+  // Calculate relative luminance using the WCAG sRGB formula
+  // https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
+  const linearize = (value) => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance =
+    0.2126 * linearize(colorR) +
+    0.7152 * linearize(colorG) +
+    0.0722 * linearize(colorB);
 
-  // Implementation of W3C contrast algorithm: https://www.w3.org/TR/AERT/#color-contrast
-  const brightness = Math.round(((colorR * 299) + (colorG * 587) + (colorB * 114)) / 1000);
-  const textColor = (brightness > 125) ? 'black' : 'white';
+  const backgroundColor = `rgb(${colorR}, ${colorG}, ${colorB})`;
+  const textColor = luminance > 0.179 ? 'black' : 'white';
+  const colorScheme = luminance > 0.179 ? 'light' : 'dark';
 
-  // Set toolbar color to fix wrong window controls on Linux
-  if (
-    lazy.AppConstants.platform === 'linux' &&
-    window.document.documentElement.getAttribute('lwtheme') !== 'true' &&
-    window.document.location.href.startsWith('chrome://browser/')
-  ) {
-    if (brightness > 125) lazy.xPref.set('browser.theme.toolbar-theme', 1); // Light theme
-    else lazy.xPref.set('browser.theme.toolbar-theme', 0); // Dark theme
-  }
+  const root = window.document.documentElement;
+  root.style.setProperty('--firefoxpwa-theme-background-color', backgroundColor);
+  root.style.setProperty('--firefoxpwa-theme-text-color', textColor);
+  root.style.setProperty('--firefoxpwa-theme-color-scheme', colorScheme);
+}
 
-  // Set background and text colors to the titlebar and tabs
-  styles.innerHTML += `#navigator-toolbox { background-color: ${backgroundColor} !important; color: ${textColor} !important; }`;
-  styles.innerHTML += `.tabbrowser-tab { color: ${textColor} !important; }`;
+function configureBackgroundColor(window, colorR, colorG, colorB) {
+  const root = window.document.documentElement;
+  root.style.setProperty('--firefoxpwa-browser-background-color', `rgb(${colorR}, ${colorG}, ${colorB})`);
 }
 
 function loadImage (uri) {
@@ -138,39 +128,16 @@ async function setWindowIcons (window, site) {
 }
 
 function setWindowColors (window, site) {
-  // We need to remove alpha/transparency channel because windows cannot be transparent
-  // Colors will always be in #rrggbb or #rrggbbaa because they are processed by a Rust library
-
-  const styles = createOrGetStyles(window, INTEGRATION_STATIC_STYLES);
-
-  // Set the window background color
-  if (lazy.xPref.get('firefoxpwa.sitesSetBackgroundColor') && site.manifest.background_color) {
-    const backgroundColor = site.manifest.background_color.substring(0, 7);
-
-    // Set background color to the browser window
-    styles.innerHTML += `#tabbrowser-tabpanels { background-color: ${backgroundColor} !important; }`;
-
-    // Set background color to the website content
-    const bodyStyle = `@-moz-document url-prefix(${site.manifest.scope}) { html { background-color: ${backgroundColor}; } }`
-    const bodyUrl = Services.io.newURI(`data:text/css;base64,${btoa(bodyStyle)}`);
-    const SSS = Cc['@mozilla.org/content/style-sheet-service;1'].getService(Ci.nsIStyleSheetService);
-    SSS.loadAndRegisterSheet(bodyUrl, SSS.USER_SHEET);
-
-    // Remove website content style modifications after some time (so website styles have time to load)
-    window.setTimeout(() => {
-      SSS.unregisterSheet(bodyUrl, SSS.USER_SHEET);
-    }, 800);
+  // Set the titlebar background and text colors
+  if (site.manifest.background_color) {
+    const color = hexToRgb(site.manifest.theme_color);
+    configureThemeColor(window, color[0], color[1], color[2]);
   }
 
-  // Set the theme (titlebar) background and text colors
-  if (lazy.xPref.get('firefoxpwa.sitesSetThemeColor') && site.manifest.theme_color) {
-    // Set the static theme color from the manifest
-    const colorHex = site.manifest.theme_color.substring(0, 7);
-    const colorRGB = colorHex.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i).slice(1).map(c => parseInt(c, 16));
-    configureThemeColor(window, styles, colorRGB[0], colorRGB[1], colorRGB[2]);
-
-    // Reset the dynamic theme color styles
-    createOrGetStyles(window, INTEGRATION_DYNAMIC_STYLES);
+  // Set the window background color
+  if (site.manifest.background_color) {
+    const color = hexToRgb(site.manifest.background_color);
+    configureBackgroundColor(window, color[0], color[1], color[2]);
   }
 }
 
@@ -222,14 +189,12 @@ export function applySystemIntegration (window, site) {
  * @param {{r: Number, g: Number, b: Number, a: Number} | null} color - Color that should be applied
  */
 export function applyDynamicThemeColor (window, color) {
-  // This will always reset the dynamic styles element
-  const styles = createOrGetStyles(window, INTEGRATION_DYNAMIC_STYLES);
-
   if (color) {
     // Set the dynamic theme color from the meta tag
-    configureThemeColor(window, styles, color.r, color.g, color.b);
-  } else if (window.gFFPWASiteConfig) {
-    // Reset to the default colors from the manifest
-    setWindowColors(window, window.gFFPWASiteConfig);
+    configureThemeColor(window, color.r, color.g, color.b);
+  } else if (window.gFFPWASiteConfig?.manifest.theme_color) {
+    // Revert to the theme color from the manifest
+    const color = hexToRgb(window.gFFPWASiteConfig.manifest.theme_color);
+    configureThemeColor(window, color[0], color[1], color[2]);
   }
 }

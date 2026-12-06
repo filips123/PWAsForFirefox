@@ -147,10 +147,6 @@ Services.prefs.getDefaultBranch(null).setBoolPref('browser.startup.upgradeDialog
 
 // Force disable vertical tabs until we figure out how to properly support them (#667)
 Services.prefs.setBoolPref('sidebar.verticalTabs', false);
-Services.prefs.setBoolPref('sidebar.revamp', false);
-
-// Disable Firefox Nova redesign until we add a proper support for it
-Services.prefs.getDefaultBranch(null).setBoolPref('browser.nova.enabled', false);
 
 // Disable default browser prompt
 BrowserGlue.prototype._maybeShowDefaultBrowserPrompt = async () => null;
