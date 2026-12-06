@@ -21,19 +21,10 @@ import { getMessage } from '../utils/i18n'
 import { knownCategories } from './categories'
 
 function displayProfileWarning (platform) {
-  if (platform.os === 'linux' || platform.os === 'mac' || platform.os === 'openbsd') {
+  if (platform.os === 'mac') {
     const issueLink = document.getElementById('web-app-profile-warn-issue')
-    switch (platform.os) {
-      case 'linux':
-      case 'openbsd':
-        issueLink.href = 'https://github.com/filips123/PWAsForFirefox/issues/322'
-        issueLink.innerText = '#322'
-        break
-      case 'mac':
-        issueLink.href = 'https://github.com/filips123/PWAsForFirefox/issues/81'
-        issueLink.innerText = '#81'
-    }
-
+    issueLink.href = 'https://github.com/filips123/PWAsForFirefox/issues/81'
+    issueLink.innerText = '#81'
     document.getElementById('web-app-profile-warn-box').classList.remove('d-none')
   }
 }
@@ -55,7 +46,7 @@ async function initializeForm () {
 
   const platform = await browser.runtime.getPlatformInfo()
 
-  // Display profile warning on Linux, macOS and BSD
+  // Display profile warning on macOS
   document.addEventListener(EVENT_LOCALIZATION_READY, displayProfileWarning.bind(null, platform))
 
   // Obtain manifest and document URLs for the current site
@@ -152,7 +143,7 @@ async function initializeForm () {
   profilesElement.add(new Option(await getMessage('installPageCreateProfile'), 'create-new-profile'))
 
   // Add an option to automatically create a new profile to the select input
-  const autoNewProfile = platform.os === 'linux' || platform.os === 'mac' || platform.os === 'openbsd'
+  const autoNewProfile = platform.os === 'mac'
   profilesElement.add(new Option(await getMessage('installPageAutoCreateProfile'), 'auto-create-new-profile', autoNewProfile, autoNewProfile))
 
   // Handle creating a new profile

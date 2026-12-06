@@ -638,14 +638,8 @@ sudo systemctl restart apparmor.service
 
 ### Why does the extension detect a wrong connector version on Windows?
 
-Because of [a known problem](https://github.com/filips123/PWAsForFirefox/issues/268),
-the installer might not detect an existing PWAsForFirefox installation and instead
-install a new version along the existing one.
-
-This problem most often happens if you have initially installed PWAsForFirefox to a
-per-user location, but kept the default installation options when installing updates,
-which installed a newer version separately to a global directory.
-
+In some cases, the installer might not detect an existing PWAsForFirefox installation
+and instead install a new version along the existing one.
 This might cause the extension to detect and use a wrong/old native connector, which
 might not contain all the latest features and fixes.
 
