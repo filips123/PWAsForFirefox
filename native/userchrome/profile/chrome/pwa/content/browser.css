@@ -4,7 +4,12 @@
 
   @media -moz-pref("firefoxpwa.sitesSetThemeColor") {
     :root {
-      /* Set base mixed colors */
+      /* Set the initial theme colors */
+      --firefoxpwa-theme-background-color: var(--toolbox-background-color);
+      --firefoxpwa-theme-text-color: var(--toolbox-text-color);
+      --firefoxpwa-theme-color-scheme: light dark;
+
+      /* Set the common color mixes */
       --firefoxpwa-theme-accent-color: color-mix(in oklch, currentColor 20%, transparent);
       --firefoxpwa-theme-hover-color: color-mix(in oklch, currentColor 15%, transparent);
 
@@ -87,6 +92,11 @@
 
   @media -moz-pref("firefoxpwa.sitesSetBackgroundColor") {
     :root {
+      /* Set the initial background color */
+      --firefoxpwa-browser-background-color: var(--tabpanel-background-color);
+    }
+
+    #browser {
       /* Set background color of the browser */
       --tabpanel-background-color: var(--firefoxpwa-browser-background-color) !important;
     }
