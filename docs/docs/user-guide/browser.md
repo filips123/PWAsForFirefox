@@ -261,7 +261,7 @@ Determines which domains should always be opened in the app browser.
 
 This option can be used to always load a specific domain in the app browser, even if the
 URL is out-of-scope. This can be useful for websites that do not work properly with [the
-previous option](#open-out-of-scope-urls-in-a-default-browser) enabled. It only has an
+previous option](#open-out-of-scope-urls-in-the-default-browser) enabled. It only has an
 effect when that option is also enabled.
 
 The value should be a comma-separated list of *domains* (without protocol and path). A
@@ -305,7 +305,7 @@ customize page, *uncheck the icon bar entry* in the menu and *check it again*.
 
 !!! note
 
-    When [the tabs mode is enabled](#show-browser-tabs-and-enable-using-multi-tabbed-web-apps),
+    When [the tabs mode is enabled](#enable-the-multi-tabbed-interface),
     the "icon bar" is renamed to the "tabs bar" in the customize page menu. The preference name
     and other functionalities still remain the same.
 

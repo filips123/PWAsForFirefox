@@ -4,7 +4,7 @@
 
 Some websites use multiple domains, for example for Single Sign-on (SSO). This is normally
 not a problem, but if you have enabled [the "Open out-of-scope URLs in a default browser"
-option](../user-guide/browser.md#open-out-of-scope-urls-in-a-default-browser), those
+option](../user-guide/browser.md#open-out-of-scope-urls-in-the-default-browser), those
 functionalities may not work properly (for example, you may not be able to log in), as
 any out-of-scope domains will be redirected to the default browser. For those websites,
 you will have to additionally use [the "Domains always allowed to be opened in the app
