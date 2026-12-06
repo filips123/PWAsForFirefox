@@ -3,6 +3,8 @@
 
 EAPI=8
 
+RUST_MIN_VER="1.88.0"
+
 CRATES=""
 
 declare -A GIT_CRATES=()
