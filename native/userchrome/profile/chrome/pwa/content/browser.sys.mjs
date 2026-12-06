@@ -1465,7 +1465,7 @@ class PwaBrowser {
           if (icon) icon.className = 'toolbarbutton-icon ' + originalIcon.className;
         };
         const iconObserver = new MutationObserver(syncIcon);
-        iconObserver.observe(originalIcon, { attributeFilter: ['class'] });
+        if (originalIcon) iconObserver.observe(originalIcon, { attributeFilter: ['class'] });
 
         const originalLabel = document.getElementById('trust-icon-tooltip-label');
         const syncLabel = () => {
@@ -1474,7 +1474,7 @@ class PwaBrowser {
           else node.removeAttribute('tooltiptext');
         }
         const labelObserver = new MutationObserver(syncLabel);
-        labelObserver.observe(originalLabel, { characterData: true, childList: true });
+        if (originalLabel) labelObserver.observe(originalLabel, { characterData: true, childList: true });
 
         // Store and update current widget area
         node.trustAreaType = CustomizableUI.getAreaType(this.currentArea);
@@ -1503,8 +1503,8 @@ class PwaBrowser {
         };
         CustomizableUI.addListener(listener);
 
-        syncIcon();
-        syncLabel();
+        if (originalIcon) syncIcon();
+        if (originalLabel) syncLabel();
       },
       onCommand (event) {
         const window = event.target.documentGlobal ?? event.target.ownerGlobal;
