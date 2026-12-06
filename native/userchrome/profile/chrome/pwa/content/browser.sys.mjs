@@ -293,6 +293,10 @@ class PwaBrowser {
       if (args[2].position === 'bottomcenter topleft' && args[0].clientWidth + 50 < args[1].getBoundingClientRect().left) args[2].position = 'bottomcenter topright';
       else if (args[2].position === 'bottomcenter topright' && args[0].clientWidth + 50 > args[1].getBoundingClientRect().left) args[2].position = 'bottomcenter topleft';
 
+      // Make sure we are in the correct window
+      let document = window.document;
+      if (args[0]) document = args[0].ownerDocument;
+
       // If unified extensions panel is opened when widget is in menu, reassign anchor element
       if (
         args[1]?.id === 'unified-extensions-button'
@@ -1455,19 +1459,22 @@ class PwaBrowser {
         // Do not override identity widget box if inside a popup window
         if (!window.toolbar.visible) return;
 
-        const original = document.getElementById('trust-icon-container');
-
-        const syncAttributes = () => {
+        const originalIcon = document.getElementById('trust-icon-container');
+        const syncIcon = () => {
           const icon = node.getElementsByClassName('toolbarbutton-icon')[0];
-          if (icon) icon.className = 'toolbarbutton-icon ' + original.className;
-
-          const tooltip = original.getAttribute('tooltiptext');
-          if (tooltip) node.setAttribute('tooltiptext', tooltip);
-          else node.removeAttribute('tooltiptext');
+          if (icon) icon.className = 'toolbarbutton-icon ' + originalIcon.className;
         };
+        const iconObserver = new MutationObserver(syncIcon);
+        iconObserver.observe(originalIcon, { attributeFilter: ['class'] });
 
-        const observer = new MutationObserver(syncAttributes);
-        observer.observe(original, { attributeFilter: ['class', 'tooltiptext'] });
+        const originalLabel = document.getElementById('trust-icon-tooltip-label');
+        const syncLabel = () => {
+          const text = originalLabel.textContent;
+          if (text) node.setAttribute('tooltiptext', text);
+          else node.removeAttribute('tooltiptext');
+        }
+        const labelObserver = new MutationObserver(syncLabel);
+        labelObserver.observe(originalLabel, { characterData: true, childList: true });
 
         // Store and update current widget area
         node.trustAreaType = CustomizableUI.getAreaType(this.currentArea);
@@ -1489,13 +1496,15 @@ class PwaBrowser {
             if (widget !== this.id || doc !== document) return;
 
             CustomizableUI.removeListener(listener);
-            observer.disconnect();
+            iconObserver.disconnect();
+            labelObserver.disconnect();
             node.trustAreaType = undefined;
           },
         };
         CustomizableUI.addListener(listener);
 
-        syncAttributes();
+        syncIcon();
+        syncLabel();
       },
       onCommand (event) {
         const window = event.target.documentGlobal ?? event.target.ownerGlobal;
@@ -1557,7 +1566,7 @@ class PwaBrowser {
         const observer = new MutationObserver(mutations => {
           for (const mutation of mutations) {
             for (const addedNode of mutation.addedNodes) {
-              if (addedNode.tagName === 'image' && addedNode.className === 'toolbarbutton-icon') {
+              if (addedNode.className === 'toolbarbutton-icon') {
                 addedNode.replaceWith(permissionBox);
                 observer.disconnect();
               }
@@ -1621,7 +1630,7 @@ class PwaBrowser {
         const observer = new MutationObserver(mutations => {
           for (const mutation of mutations) {
             for (const addedNode of mutation.addedNodes) {
-              if (addedNode.tagName === 'image' && addedNode.className === 'toolbarbutton-icon') {
+              if (addedNode.className === 'toolbarbutton-icon') {
                 addedNode.replaceWith(notificationsBox);
                 observer.disconnect();
               }
