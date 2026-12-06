@@ -4,32 +4,31 @@
 #
 #    pip-compile --uploaded-prior-to=P7D
 #
-babel==2.18.0
+babel==2.19.0
     # via mkdocs-material
-backrefs==8.0
+backrefs==8.3.1
     # via mkdocs-material
 beautifulsoup4[lxml]==4.15.0
     # via -r requirements.in
 cairocffi==1.7.1
     # via cairosvg
-cairosvg==2.9.0
+cairosvg==2.9.1
     # via mkdocs-material
-certifi==2026.7.22
+certifi==2026.11.20
     # via requests
 cffi==2.1.1
     # via cairocffi
-charset-normalizer==3.4.9
+charset-normalizer==3.5.3
     # via requests
-click==8.4.2
+click==8.5.1
     # via mkdocs
 colorama==0.4.6
     # via
-    #   click
     #   mkdocs
     #   mkdocs-material
 csscompressor==0.9.5
     # via mkdocs-minify-plugin
-cssselect2==0.9.0
+cssselect2==0.10.1
     # via cairosvg
 defusedxml==0.7.1
     # via cairosvg
@@ -41,7 +40,7 @@ hjson==3.1.0
     #   super-collections
 htmlmin2==0.1.13
     # via mkdocs-minify-plugin
-idna==3.18
+idna==3.20
     # via requests
 jinja2==3.1.6
     # via
@@ -50,14 +49,14 @@ jinja2==3.1.6
     #   mkdocs-material
 jsmin==3.0.1
     # via mkdocs-minify-plugin
-lxml==6.1.1
+lxml==6.2.1
     # via beautifulsoup4
-markdown==3.10.3
+markdown==3.11.4
     # via
     #   mkdocs
     #   mkdocs-material
     #   pymdown-extensions
-markupsafe==3.0.3
+markupsafe==3.0.4
     # via
     #   jinja2
     #   mkdocs
@@ -75,13 +74,13 @@ mkdocs-get-deps==0.2.2
     # via mkdocs
 mkdocs-macros-plugin==1.5.0
     # via -r requirements.in
-mkdocs-material[imaging]==9.7.7
+mkdocs-material[imaging]==9.8.2
     # via -r requirements.in
 mkdocs-material-extensions==1.3.1
     # via mkdocs-material
 mkdocs-minify-plugin==0.8.0
     # via -r requirements.in
-packaging==26.3
+packaging==26.4
     # via
     #   mkdocs
     #   mkdocs-macros-plugin
@@ -91,23 +90,23 @@ pathspec==1.1.1
     # via
     #   mkdocs
     #   mkdocs-macros-plugin
-pillow==12.3.0
+pillow==13.0.0
     # via
     #   cairosvg
     #   mkdocs-material
-platformdirs==4.11.1
+platformdirs==4.14.9
     # via mkdocs-get-deps
-pycparser==3.0
+pycparser==3.12
     # via cffi
-pygments==2.20.0
+pygments==2.21.0
     # via mkdocs-material
-pymdown-extensions==11.0.1
+pymdown-extensions==13.1.2
     # via mkdocs-material
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
     # via
     #   ghp-import
     #   mkdocs-macros-plugin
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via
     #   mkdocs
     #   mkdocs-get-deps
@@ -120,9 +119,7 @@ requests==2.34.2
     # via
     #   mkdocs-macros-plugin
     #   mkdocs-material
-six==1.17.0
-    # via python-dateutil
-soupsieve==2.9.2
+soupsieve==4.1.3
     # via beautifulsoup4
 super-collections==0.6.2
     # via mkdocs-macros-plugin
@@ -134,11 +131,13 @@ tinycss2==1.5.1
     #   cssselect2
 typing-extensions==4.16.0
     # via beautifulsoup4
-urllib3==2.7.0
+tzdata==2026.6
+    # via python-dateutil
+urllib3==2.8.0
     # via requests
-watchdog==6.0.0
+watchdog==7.1.1
     # via mkdocs
-webencodings==0.5.1
+webencodings==0.6.1
     # via
     #   cssselect2
     #   tinycss2
