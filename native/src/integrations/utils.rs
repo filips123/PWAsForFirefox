@@ -6,7 +6,7 @@ use ab_glyph::{Font, FontRef, PxScale};
 use anyhow::{Context, Result, bail};
 use data_url::DataUrl;
 use image::imageops::Lanczos3;
-use image::{ImageBuffer, Rgb, RgbImage, RgbaImage};
+use image::{DynamicImage, ImageBuffer, Rgb, RgbImage, RgbaImage};
 use log::{debug, error, warn};
 use reqwest::blocking::Client;
 use resvg::{tiny_skia, usvg};
@@ -115,6 +115,46 @@ pub fn store_icon(
     let icon = generate_fallback_icon(letter, size).context("Failed to generate fallback icon")?;
     icon.save(path).context("Failed to save generated image")?;
     Ok(())
+}
+
+/// Obtain the best available icon from the icon list as an image.
+///
+/// Works the same as [`store_icon`], but returns the rendered image instead
+/// of saving it to a file.
+///
+/// # Parameters
+///
+/// - `icons`: A list of available icons for the web app or shortcut.
+/// - `fallback`: A web app or shortcut name. Used to generate a fallback icon.
+/// - `size`: A target icon size. Must be a valid fixed (non-zero) size variant.
+/// - `client`: An instance of a blocking HTTP client.
+///
+pub fn prepare_icon(
+    icons: &[IconResource],
+    fallback: &str,
+    size: &ImageSize,
+    client: &Client,
+) -> Result<DynamicImage> {
+    let dimensions = match size {
+        ImageSize::Fixed(a, b) => (*a, *b),
+        _ => bail!("A fixed image size variant must be provided"),
+    };
+
+    for icon in normalize_icons(icons, size) {
+        match render_icon(icon, dimensions, client).context("Failed to process icon") {
+            Ok(img) => return Ok(DynamicImage::ImageRgba8(img)),
+            Err(error) => {
+                error!("{error:?}");
+                warn!("Falling back to the next available icon");
+            }
+        }
+    }
+
+    warn!("No compatible or working icon was found");
+    warn!("Falling back to the generated icon from the name");
+    let letter = fallback.chars().next().context("Failed to get the first letter")?;
+    let icon = generate_fallback_icon(letter, size).context("Failed to generate fallback icon")?;
+    Ok(DynamicImage::ImageRgb8(icon))
 }
 
 /// Create a single ICO file containing multiple sizes.
