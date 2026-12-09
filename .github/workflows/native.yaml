@@ -813,7 +813,7 @@ jobs:
         env:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
         run: |
-          git push "https://${CODEBERG_TOKEN}@codeberg.org/gentoo/guru.git" HEAD:refs/for/master \
+          git push "https://${CODEBERG_TOKEN}@codeberg.org/gentoo/guru.git" HEAD:refs/for/dev \
             -o topic="add-firefoxpwa-${{ env.VERSION }}" \
             -o title="www-plugins/firefoxpwa: add ${{ env.VERSION }}" \
             -o description="Release: https://github.com/filips123/PWAsForFirefox/releases/tag/v${{ env.VERSION }}"
