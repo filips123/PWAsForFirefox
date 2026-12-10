@@ -53,6 +53,7 @@ class PwaBrowser {
     this.handleHiddenExtensionsButton();
     setTimeout(() => { this.handleHiddenExtensionsButton() });
     setTimeout(() => { this.handleHiddenTitlebar() });
+    this.handleBlankPageChecks();
     setTimeout(() => { this.handleTabsMode() });
     setTimeout(() => { this.handleLinkTargets() });
     setTimeout(() => { this.handleDynamicThemeColor() });
@@ -653,7 +654,9 @@ class PwaBrowser {
 
     // Make sure Firefox knows the new tab URL has been overridden
     window.AboutNewTab._newTabURLOverridden = true;
+  }
 
+  handleBlankPageChecks () {
     // Do not treat the new tab URL as an initial and a blank page
     // This is needed to prevent breaking start URL identity widget and URL display
     window.isInitialPage = function (url) {
