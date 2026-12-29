@@ -21,6 +21,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
 XPCOMUtils.defineLazyServiceGetter(lazy, 'ioService', '@mozilla.org/network/io-service;1', Ci.nsIIOService);
 XPCOMUtils.defineLazyServiceGetter(lazy, 'WindowsUIUtils', '@mozilla.org/windows-ui-utils;1', Ci.nsIWindowsUIUtils);
 
+function getReadableURL (uri) {
+  return (BrowserUtils.getExposableURI?.(uri) ?? gURLBar.makeURIReadable(uri)).displaySpec;
+}
+
 class PwaBrowser {
   constructor () {
     if (!ChromeLoader.INITIALIZED_BROWSER) {
@@ -967,7 +971,7 @@ class PwaBrowser {
 
       onCommand (event) {
         const window = event.target.documentGlobal ?? event.target.ownerGlobal;
-        const currentUrl = gURLBar.makeURIReadable(window.gBrowser.selectedBrowser.currentURI).displaySpec;
+        const currentUrl = getReadableURL(window.gBrowser.selectedBrowser.currentURI);
         const clipboardHandler = Cc['@mozilla.org/widget/clipboardhelper;1'].getService(Ci.nsIClipboardHelper);
         clipboardHandler.copyString(currentUrl);
       }
@@ -1000,7 +1004,7 @@ class PwaBrowser {
             const window = event.target.documentGlobal ?? event.target.ownerGlobal;
 
             const selectedBrowser = window.gBrowser.selectedBrowser;
-            const currentUrl = gURLBar.makeURIReadable(selectedBrowser.currentURI).displaySpec;
+            const currentUrl = getReadableURL(selectedBrowser.currentURI);
             const currentTitle = selectedBrowser.contentTitle;
 
             const widgetView = document.getElementById('share-link-view');
@@ -1057,7 +1061,7 @@ class PwaBrowser {
         onCommand (event) {
           const window = event.target.documentGlobal ?? event.target.ownerGlobal;
           const browser = window.gBrowser.selectedBrowser;
-          const currentUrl = gURLBar.makeURIReadable(browser.currentURI).displaySpec;
+          const currentUrl = getReadableURL(browser.currentURI);
           const currentTitle = browser.contentTitle;
 
           lazy.WindowsUIUtils.shareUrl(currentUrl, currentTitle);
@@ -1125,7 +1129,7 @@ class PwaBrowser {
         // "Abusing" mail integration to open current URL in external browser
         const window = event.target.documentGlobal ?? event.target.ownerGlobal;
         const browser = window.gBrowser.selectedBrowser;
-        MailIntegration._launchExternalUrl(makeURI(gURLBar.makeURIReadable(browser.currentURI).displaySpec));
+        MailIntegration._launchExternalUrl(makeURI(getReadableURL(browser.currentURI)));
       }
     });
   }
