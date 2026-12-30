@@ -82,7 +82,7 @@
       outline: none !important;
     }
 
-    #urlbar-container {
+    :root:not(:has(#TabsToolbar[collapsed="true"])) #urlbar-container {
       /* Remove unnecessary padding from the address bar */
       padding-top: 0 !important;
     }
