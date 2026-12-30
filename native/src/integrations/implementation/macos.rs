@@ -503,6 +503,7 @@ task.waitUntilExit()
         debug!("Compiling loader source");
 
         let status = Command::new("swiftc")
+            .args(["-target", &format!("{}-apple-macos10.15", std::env::consts::ARCH)])
             .arg("-O")
             .arg("-o")
             .arg(loader)
