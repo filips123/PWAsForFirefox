@@ -376,8 +376,8 @@ class PwaBrowser {
       }
     }
 
-    hookFunction(window.gBrowser, 'init', null, hookCurrentBrowser);
-    hookFunction(window.gBrowser, 'updateCurrentBrowser', null, hookCurrentBrowser);
+    window.addEventListener('load', hookCurrentBrowser, { once: true });
+    window.addEventListener('TabSelect', hookCurrentBrowser);
     hookCurrentBrowser();
   }
 
