@@ -1,7 +1,7 @@
 ---
-name: Bug Report
+name: Bug report
 about: Report a bug if something isn't working as expected
-labels: bug
+type: Bug
 
 ---
 
@@ -25,17 +25,17 @@ labels: bug
 3. Scroll down to '....'
 4. See error
 
-### Additional Information
-
-<!-- As much useful information about this bug as possible, to make it easier to identify the cause -->
-<!-- Log files, error messages, any special configuration, screenshots, etc. -->
-
 ### Affected Websites
 
 <!-- Websites where the bug happens (if applicable) -->
 
 * ...
 * ...
+
+### Additional Information
+
+<!-- As much useful information about this bug as possible, to make it easier to identify the cause -->
+<!-- Log files, error messages, any special configuration, screenshots, etc. -->
 
 ### Environment
 

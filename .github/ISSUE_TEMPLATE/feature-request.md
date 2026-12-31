@@ -1,7 +1,7 @@
 ---
-name: Feature Request
+name: Feature request
 about: Suggest a feature idea for this project
-labels: enhancement
+type: Feature
 
 ---
 
