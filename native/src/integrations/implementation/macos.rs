@@ -502,8 +502,14 @@ task.waitUntilExit()
 
         debug!("Compiling loader source");
 
+        let output = Command::new("sw_vers").arg("-productVersion").output()?;
+        let version = std::str::from_utf8(&output.stdout)?.trim();
+        if !output.status.success() || version.is_empty() {
+            bail!("Failed to determine macOS version");
+        }
+
         let status = Command::new("swiftc")
-            .args(["-target", &format!("{}-apple-macos10.15", std::env::consts::ARCH)])
+            .args(["-target", &format!("{}-apple-macos{version}", std::env::consts::ARCH)])
             .arg("-O")
             .arg("-o")
             .arg(loader)
