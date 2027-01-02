@@ -530,6 +530,11 @@ task.waitUntilExit()
             .context(STORE_ICONS_ERROR)?;
     }
 
+    let status = Command::new("codesign").args(["-s", "-"]).arg(&bundle).status();
+    if !status.is_ok_and(|status| status.success()) {
+        warn!("Failed to sign application bundle");
+    }
+
     // Our app bundle is not signed with an Apple developer certificate
     // By removing the quarantine attribute we can skip the signature verification
     Command::new("xattr")
